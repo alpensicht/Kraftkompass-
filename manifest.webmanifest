@@ -1,0 +1,30 @@
+{
+  "name": "Kraftkompass",
+  "short_name": "Kraftkompass",
+  "description": "Lern- und Transformationsplattform für Energie, Wahrnehmung und Rückkehr ins Leben",
+  "lang": "de-CH",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EFE8DC",
+  "theme_color": "#2A2520",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

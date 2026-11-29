@@ -1,0 +1,13 @@
+Kraftkompass – installierbare Web-App (Pilotversion ohne Server)
+
+So kommt die App online:
+1. Den ganzen Ordner auf einen Webspace mit HTTPS laden, z.B. als eigenes GitHub-Repository mit GitHub Pages
+   oder als Unterseite app.diamant-mentorin.ch (Domain vorhanden).
+2. Die Adresse auf dem Handy öffnen.
+   iPhone: Safari > Teilen > «Zum Home-Bildschirm».  Android: Chrome > Menü > «App installieren».
+3. Die App erscheint mit eigenem Symbol und läuft danach auch offline.
+
+Wichtig:
+- Diese Version speichert alles nur auf dem Gerät. Konten, echte Lizenzen und Bezahlung braucht einen Server (siehe Anforderungsbeschreibung).
+- Die Zugangscodes (GRATIS, ICH, FAMILIE, FIRMA, FUEHRUNG, RUECKKEHR, DEMO) sind nur zum Vorführen.
+- Bitte erst nach dem Relaunch und nach Abstimmung mit Allianz, Ärztin und IV öffentlich machen.
