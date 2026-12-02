@@ -118,7 +118,7 @@ let curMerk=null;
 function refreshPersonal(id,quiet){
  const lv=L[id];const r=KK.personal(id,get);if(!r)return;
  const put=(el,txt)=>{if(!txt)return;const e=$(el);if(e.textContent===txt)return;e.textContent=txt;if(!quiet){e.classList.remove('fresh');void e.offsetWidth;e.classList.add('fresh')}};
- $('lvImpL').innerHTML='<i></i>'+(r.lead?'Impuls zum Thema «'+esc(r.ch)+'»':'Impuls für dich')+'<span class="forYou">'+(r.lead?'Führung':'aus «'+esc(r.ch)+'»')+'</span>';
+ $('lvImpL').innerHTML='<i></i>'+(r.lead?'Impuls zum Thema «'+esc(r.ch)+'»':'Impuls für dich')+'<span class="forYou">'+(r.lead?'Führung':'Kapitel '+r.n+' · '+esc(r.ch))+'</span>';
  put('lvImp',r.imp);put('lvWarum',r.warum);if(r.nutzen)put('lvNutzen',r.nutzen);
  curMerk=r.merk;put('lvMerk','«'+r.merk+'»');
  if(r.br)put('lvDeep',r.br);

@@ -102,7 +102,7 @@ const HW=[6,7,9,10,2,12,11,5]; // sanfte Kapitel für den Heimweg
 const rot=(key,arr)=>{let last=-1;try{last=+(localStorage.getItem('kk2:rot:'+key)??-1)}catch(e){}let i=Math.floor(Math.random()*arr.length);if(arr.length>1&&i===last)i=(i+1)%arr.length;try{localStorage.setItem('kk2:rot:'+key,i)}catch(e){}return arr[i]};
 function pickChapter(cands,seedKey){const list=[...new Set(cands)].filter(x=>x!=null);if(!list.length)return null;return rot('ch:'+seedKey,list)}
 function fromText(t){const out=[];(t||'').split(/[.,;\n]/).forEach(s=>KEY.forEach(([re,ch])=>{if(re.test(s))out.push(...ch)}));return out}
-function forChapter(i,tag){const c=C[i];return {ch:c.t,imp:rot(tag+'i'+i,c.imp),warum:rot(tag+'w'+i,c.warum),nutzen:rot(tag+'n'+i,c.nutzen),merk:rot(tag+'m'+i,c.merk),br:c.br}}
+function forChapter(i,tag){const c=C[i];return {n:i+1,ch:c.t,imp:rot(tag+'i'+i,c.imp),warum:rot(tag+'w'+i,c.warum),nutzen:rot(tag+'n'+i,c.nutzen),merk:rot(tag+'m'+i,c.merk),br:c.br}}
 // Hauptfunktion: liefert persönliche Texte für ein Level anhand der gespeicherten Antworten
 KK.personal=function(id,get){
  let cands=[];const g=(k,d)=>get(k,d);
