@@ -1,4 +1,4 @@
-const C='kk-v4';const FILES=['./','index.html','data.js','art.js','app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','img/ich.jpg','img/rueck.jpg','img/team.jpg'];
+const C='kk-v5';const FILES=['./','index.html','data.js','art.js','engine.js','app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','img/ich.jpg','img/rueck.jpg','img/team.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Zuerst Netz (immer neueste Version), ohne Netz aus dem Speicher

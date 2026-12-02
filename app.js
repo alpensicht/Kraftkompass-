@@ -4,7 +4,9 @@ const esc=KK.esc, ART=KK.ART, L=KK.L, P=KK.PATHS;
 // Speicher (nur auf dem Gerät)
 const mem={};
 const get=(k,d)=>{try{const v=localStorage.getItem('kk2:'+k);return v==null?d:JSON.parse(v)}catch(e){return k in mem?mem[k]:d}};
-const set=(k,v)=>{mem[k]=v;try{localStorage.setItem('kk2:'+k,JSON.stringify(v))}catch(e){}};
+const set=(k,v)=>{mem[k]=v;try{localStorage.setItem('kk2:'+k,JSON.stringify(v))}catch(e){};if(!['done','lic','lastP','teamStart'].includes(k))onSet()};
+let _ps;function onSet(){clearTimeout(_ps);_ps=setTimeout(()=>{if(cur&&cur.s==='level'&&curId)refreshPersonal(curId)},350)}
+const RHY={ankommen:'einmalig',weg:'einmalig',wahrnehmen:'täglich · 30 Sekunden',verstehen:'1× pro Woche',handeln:'täglich · 1 Satz',verbinden:'1× pro Woche',verankern:'alle 4 Wochen',h1:'täglich · morgens und abends',h2:'einmal, dann bei Bedarf',h3:'mehrmals pro Woche',h4:'1× pro Woche',checkin:'1× pro Woche',kapitel:'1× pro Woche',barometer:'1× pro Woche',gespraech:'bei Bedarf',teamimpuls:'pro Kapitel'};
 const today=()=>new Date().toISOString().slice(0,10);
 // Zugänge
 const LIC={
@@ -36,6 +38,7 @@ function go(r){cur=r;try{history.replaceState(null,'','#'+[r.s,r.k||''].filter(B
  if(r.s==='home'){renderHome();show('home');setTab('home');return}
  if(r.s==='area'){renderArea(r.k);show('area');setTab(P[r.k].area);return}
  if(r.s==='level'){renderLevel(r.k);show('level');setTab(P[L[r.k].path].area);return}
+ if(r.s==='progress'){renderProgress();show('progress');setTab('home');return}
  if(r.s==='more'){$('licInfo').textContent='Aktueller Zugang: '+L_().name+'.';show('more');setTab('more');return}
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;
@@ -65,6 +68,9 @@ function renderHome(){
   {k:'heimweg',img:'img/rueck.jpg',t:'Heimweg',s:'Kraftkompass Persönlich · Rückkehr nach einer Erschöpfung'},
   {k:'team',img:'img/team.jpg',t:'Team & Führung',s:'Kraftkompass Team · Hinschauen, bevor gute Leute gehen'}];
  $('areas').innerHTML=cards.map(c=>{const open=pathOpen(c.k);return `<div class="area" data-k="${c.k}"><img src="${c.img}" alt="" loading="lazy"><div class="shade"></div>${open?'':'<span class="lock">nicht freigeschaltet</span>'}<div class="txt"><h2>${c.t}</h2><p>${c.s}</p></div></div>`}).join('');
+ renderTodo();
+ const log2=get('log',[]);$('progSum').textContent=log2.length?log2.length+' Einträge · '+streak()+' Tag'+(streak()===1?'':'e')+' in Folge':'Dein Weg auf einen Blick';
+ $('progBtn').onclick=()=>go({s:'progress'});
  document.querySelectorAll('.area').forEach(a=>a.onclick=()=>{const k=a.dataset.k;if(!pathOpen(k)){lockedSheet(k);return}go({s:'area',k})});
 }
 function saveLog(v,extra){const log=get('log',[]).filter(x=>x.d!==today());log.push(Object.assign({d:today(),v},extra||{}));log.sort((a,b)=>a.d<b.d?-1:1);set('log',log.slice(-90))}
@@ -79,7 +85,7 @@ function renderArea(k){
  $('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!pathOpen(b.dataset.k)){lockedSheet(b.dataset.k);return}go({s:'area',k:b.dataset.k})});
  $('pathEye').textContent=p.eye;$('pathTitle').textContent=p.title;$('pathText').textContent=p.text;
  if(!pathOpen(k)){$('trail').innerHTML=`<div class="card"><p class="muted" style="margin:0">Dieser Weg ist mit deinem Zugang noch nicht freigeschaltet.</p></div>`}
- else $('trail').innerHTML=p.levels.map(id=>{const lv=L[id];const open=levelOpen(id);return `<div class="stop ${done(id)?'done':''} ${open?'':'locked'}" data-id="${id}"><div class="dot">${done(id)?'✓':lv.n}</div><div><h3>${lv.title}</h3><div class="sub">${lv.sub}</div></div><span class="tag">${open?lv.tag:'🔒 '+lv.tag}</span></div>`}).join('');
+ else $('trail').innerHTML=p.levels.map(id=>{const lv=L[id];const open=levelOpen(id);return `<div class="stop ${done(id)?'done':''} ${open?'':'locked'}" data-id="${id}"><div class="dot">${done(id)?'✓':lv.n}</div><div><h3>${lv.title}</h3><div class="sub">${lv.sub} · ${RHY[id]}</div></div><span class="tag">${open?lv.tag:'🔒 '+lv.tag}</span></div>`}).join('');
  $('trail').querySelectorAll('.stop').forEach(s=>s.onclick=()=>{const id=s.dataset.id;if(!levelOpen(id)){lockedSheet(L[id].path==='bewahren'?'plus':L[id].path);return}go({s:'level',k:id})});
  const sf=$('areaSafety');
  sf.innerHTML=p.safety?'Der Heimweg begleitet dich und ersetzt keine ärztliche oder therapeutische Behandlung. Sprich deine Schritte mit deiner Ärztin oder deinem Arzt ab. Geht es dir sehr schlecht: Dargebotene Hand <b>143</b>, Notruf <b>144</b>.':p.area==='team'?'Anonym: Die Führung sieht nur Gruppenwerte, erst ab 5 Check-ins und nie einzelne Einträge. Alle Zahlen in der Pilotversion sind Beispiele.':'Die App ersetzt keine ärztliche oder therapeutische Behandlung. In schweren Momenten: <b>143</b> oder <b>144</b>.';
@@ -92,7 +98,7 @@ function paint(st){$('stage').innerHTML=ART[artFor[curId]](st||{})}
 function renderLevel(id){
  curId=id;const lv=L[id];const p=P[lv.path];
  $('lvEye').textContent=p.title+' · '+(lv.n.length===1&&/\d/.test(lv.n)?(lv.path==='heimweg'?'Stufe ':'Level ')+lv.n:lv.sub);
- $('lvTitle').textContent=lv.title;$('lvLb').textContent=lv.lb;$('lvTun').textContent=lv.tun;$('lvImp').textContent=lv.imp;
+ $('lvTitle').textContent=lv.title;$('lvRh').textContent=RHY[id];$('lvLb').textContent=lv.lb;$('lvTun').textContent=lv.tun;$('lvImp').textContent=lv.imp;
  $('lvWarum').textContent=lv.warum;$('lvNutzen').textContent=lv.nutzen;$('lvMerk').textContent='«'+lv.merk+'»';$('lvDeep').textContent=lv.deep;
  $('lvSafety').hidden=lv.path!=='heimweg';
  $('lvSafety').innerHTML='Der Heimweg ersetzt keine ärztliche oder therapeutische Behandlung. In schweren Momenten: Hausärztin oder Hausarzt, Dargebotene Hand <b>143</b>, Notruf <b>144</b>.';
@@ -102,9 +108,55 @@ function renderLevel(id){
  const list=p.levels;const nx=list[list.indexOf(id)+1];
  $('nextLink').textContent=nx?'Weiter zu: '+L[nx].title+' →':'Zurück zur Übersicht →';
  $('nextLink').onclick=()=>nx&&levelOpen(nx)?go({s:'level',k:nx}):go({s:'area',k:lv.path});
- $('saveCard').onclick=()=>saveCard(lv);
+ $('saveCard').onclick=()=>saveCard(lv,curMerk||lv.merk);
  $('deepBtn').onclick=()=>sheet('<h3>Klarheitsgespräch</h3><p class="muted">Ein kostenloses, persönliches Online-Gespräch von 30 Minuten: Wo stehst du, was brauchst du, welcher nächste Schritt passt zu dir?</p><p class="muted">In der Pilotversion wird die Anfrage beim offiziellen Start freigeschaltet.</p>');
+ curMerk=null;$('lvImpL').innerHTML='<i></i>Impuls für jetzt';
  TOOLS[id]?TOOLS[id]():($('tool').innerHTML='',paint({}));
+ refreshPersonal(id,true);
+}
+let curMerk=null;
+function refreshPersonal(id,quiet){
+ const lv=L[id];const r=KK.personal(id,get);if(!r)return;
+ const put=(el,txt)=>{if(!txt)return;const e=$(el);if(e.textContent===txt)return;e.textContent=txt;if(!quiet){e.classList.remove('fresh');void e.offsetWidth;e.classList.add('fresh')}};
+ $('lvImpL').innerHTML='<i></i>'+(r.lead?'Impuls zum Thema «'+esc(r.ch)+'»':'Impuls für dich')+'<span class="forYou">'+(r.lead?'Führung':'aus «'+esc(r.ch)+'»')+'</span>';
+ put('lvImp',r.imp);put('lvWarum',r.warum);if(r.nutzen)put('lvNutzen',r.nutzen);
+ curMerk=r.merk;put('lvMerk','«'+r.merk+'»');
+ if(r.br)put('lvDeep',r.br);
+}
+
+// Heute dran
+function lastDate(arr){return arr.length?arr[arr.length-1].d:null}
+const daysSince=d=>d?Math.floor((new Date(today())-new Date(d))/864e5):999;
+function renderTodo(){const items=[];
+ if(!get('start',null))items.push(['ankommen','A','Ankommen','Dein Startpunkt · einmalig, 2 Minuten']);
+ if(!done('weg'))items.push(['weg','0','Dein Weg','Wie Wahrnehmung entsteht · einmalig']);
+ if(levelOpen('handeln')&&get('kind',[]).length)items.push(['handeln','3','Dein freundlicher Satz','Heute dreimal sagen: «'+get('kind',[]).slice(-1)[0].slice(0,40)+'»']);
+ if(levelOpen('verstehen')&&daysSince(get('sigDate',null))>6&&get('log',[]).length>=5)items.push(['verstehen','2','Verstehen','Wochenblick auf deine Signale']);
+ if(pathOpen('heimweg')){if(!get('hw1',[]).some(x=>x.d===today()))items.push(['h1','1','Heimweg · Ankommen','Energie-Konto morgens und abends']);if(get('hw1',[]).length>=3&&daysSince(lastDate(get('hw4',[])))>6)items.push(['h4','V','Freundlicher Rückblick','Einmal pro Woche'])}
+ if(pathOpen('team')&&daysSince(lastDate(get('team',[])))>6)items.push(['checkin','1','Team-Check-in','Anonym · 30 Sekunden']);
+ $('todo').innerHTML=items.length?'<div class="label"><i></i>Heute dran</div>'+items.slice(0,4).map(i=>`<div class="item" data-id="${i[0]}"><span class="ic">${i[1]}</span><span><b>${esc(i[2])}</b><span class="s">${esc(i[3])}</span></span></div>`).join(''):'<div class="label"><i></i>Heute dran</div><div class="item" style="cursor:default"><span class="ic">✓</span><span><b>Alles erledigt für heute</b><span class="s">Gönn dir etwas, das dein Glas füllt.</span></span></div>';
+ $('todo').querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{const id=e.dataset.id;if(id==='wahrnehmen'&&false)return;go({s:'level',k:id})});
+}
+function streak(){const ds=new Set(get('log',[]).map(x=>x.d));let n=0;let d=new Date(today());if(!ds.has(today()))d.setDate(d.getDate()-1);while(ds.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+// Mein Fortschritt
+function renderProgress(){
+ const log=get('log',[]);const s=get('start',null);const last=log[log.length-1];const L14=log.slice(-14);
+ const avg=a=>a.length?(a.reduce((x,y)=>x+y.v,0)/a.length):null;const a7=avg(log.slice(-7));const prev7=avg(log.slice(-14,-7));
+ const best=log.slice(-30).filter(x=>x.plus).reduce((b,x)=>!b||x.v>b.v?x:b,null);
+ const dn=get('done',{});const cnt=p=>P[p].levels.filter(id=>dn[id]).length;
+ let html=`<div class="hello" style="padding-top:8px"><div class="eyebrow">Dein Weg</div><h1>${log.length?'Du schaust hin. Das wirkt.':'Dein Weg beginnt mit einem Blick.'}</h1></div>`;
+ html+=`<div class="wrap"><div class="stats"><div class="stat"><span class="big">${log.length}</span><span class="small muted">Einträge</span></div><div class="stat"><span class="big">${streak()}</span><span class="small muted">Tage in Folge</span></div><div class="stat"><span class="big">${a7!=null?a7.toFixed(1):'–'}</span><span class="small muted">Ø 7 Tage</span></div></div></div>`;
+ if(s){const nowV=last?last.v:s.v;const diff=nowV-s.v;html+=`<div class="sec"><div class="card"><div class="label"><i></i>Startpunkt und heute</div><div class="row" style="justify-content:space-around;text-align:center"><div><div class="big" style="color:var(--muted)">${s.v}</div><div class="small muted">Start ${s.d.split('-').reverse().slice(0,2).join('.')}.</div></div><svg width="70" height="30" viewBox="0 0 70 30"><path d="M4 22 Q35 ${diff>=0?-6:40} 66 ${diff>=0?8:22}" fill="none" stroke="#C9A96E" stroke-width="2.5" class="draw" style="--len:90"/></svg><div><div class="big">${nowV}</div><div class="small muted">zuletzt</div></div></div><p class="note" style="text-align:center">${diff>0?'Dein Glas ist voller als am Anfang. Was davon möchtest du beibehalten?':diff<0?'Dein Glas ist gerade leerer als am Anfang. Das ist ein wichtiges Signal, kein Versagen. Sei heute besonders freundlich mit dir.':'Du hältst deine Energie stabil. Auch das ist ein Erfolg.'}</p></div></div>`}
+ if(L14.length>=2){const W=300,H=100,st=W/(L14.length-1);const pts=L14.map((x,i)=>[10+i*st,H-x.v*8.5+5]);html+=`<div class="sec"><div class="card"><div class="label"><i></i>Dein goldener Faden · ${L14.length} Tage</div><svg viewBox="0 0 320 110" style="width:100%"><path d="M10 ${H-5*8.5+5} H310" stroke="#E4D9C6" stroke-dasharray="3 5"/><path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#C9A96E" stroke-width="2.5" class="draw" style="--len:800"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#A3824F"/>`).join('')}</svg>${prev7!=null&&a7!=null?`<p class="note">Diese Woche Ø ${a7.toFixed(1)}, Woche davor Ø ${prev7.toFixed(1)}.</p>`:''}</div></div>`}
+ if(best&&best.plus)html+=`<div class="sec"><div class="impuls"><div class="label"><i></i>Was dir guttut</div><p>An deinem stärksten Tag (${best.v} von 10) hat dir das Kraft gegeben: <b>${esc(best.plus)}</b>. Was davon kannst du diese Woche wiederholen?</p></div></div>`;
+ html+=`<div class="sec"><div class="card"><div class="label"><i></i>Deine Stationen</div><ul class="list"><li><span>Kraft bewahren</span><span class="ok" style="margin-left:auto">${cnt('bewahren')} von ${P.bewahren.levels.length}</span></li>${pathOpen('heimweg')?`<li><span>Heimweg</span><span class="ok" style="margin-left:auto">${cnt('heimweg')} von 4 · ${get('hw1',[]).length} Tage eingetragen</span></li>`:''}${pathOpen('team')?`<li><span>Team</span><span class="ok" style="margin-left:auto">${get('team',[]).length} Check-ins</span></li>`:''}</ul></div></div>`;
+ if(log.length>=7&&!levelOpen('verstehen'))html+=`<div class="sec"><div class="merk" style="text-align:left"><div class="glow"></div><div class="eyebrow">Dein nächster Schritt</div><p style="color:var(--sand);margin:8px 0 14px">Du hast eine ganze Woche hingeschaut. In Level 2 «Verstehen» zeigen wir dir die Muster hinter deinen Einträgen und deine persönlichen frühen Signale.</p><button class="btn ghost" id="toPlus">Mehr über Plus erfahren</button></div></div>`;
+ else if(log.length<7)html+=`<div class="sec"><p class="note" style="text-align:center">Noch ${7-log.length} Einträge bis zu deinem ersten Wochenblick.</p></div>`;
+ if(log.length>=14)html+=`<div class="sec"><button class="btn gold block" id="bilanz">Meine 2-Wochen-Bilanz als Karte speichern</button></div>`;
+ html+='<div style="height:20px"></div>';
+ $('prog').innerHTML=html;
+ const tp=$('toPlus');if(tp)tp.onclick=()=>sheet('<h3>Kraftkompass Plus</h3><p class="muted">Mit Plus öffnen sich die Levels Verstehen, Neu handeln, Verbinden und Verankern sowie die 13 Kapitel, eines pro Woche. Deine bisherigen Einträge bleiben erhalten.</p><p class="muted small">In der Pilotversion ist Plus mit dem Code PLUS oder DEMO zugänglich.</p>');
+ const bl=$('bilanz');if(bl)bl.onclick=()=>saveCard({path:'bewahren',title:'Meine 2 Wochen'},'14 Tage hingeschaut. Ø '+avg(L14).toFixed(1)+' von 10. Ich bleibe dran.');
 }
 
 // Kleine Feier
@@ -137,7 +189,7 @@ const TOOLS={
  verstehen(){let sel=get('signals',[]);const log=get('log',[]);const avg=log.length?(log.slice(-7).reduce((a,x)=>a+x.v,0)/Math.min(7,log.length)).toFixed(1):null;
   T(`${avg?`<p class="note" style="margin-top:6px">Durchschnitt deiner letzten Einträge: <b>${avg} von 10</b></p>`:''}<div class="field"><span>Was trifft diese Woche zu?</span>${chips('v1',KK.SIGNALS,sel,true)}</div><label class="field"><span>Mein Signal, das immer zuerst kommt</span><input type="text" id="v2" value="${esc(get('firstSignal',''))}" placeholder="z. B. Ich lasse die Mittagspause ausfallen"></label><button class="btn gold block" id="v3" style="margin-top:14px">Speichern</button>`);
   bindChips('v1',true,v=>{sel=v;set('signals',v);paint({n:v.length})});paint({n:sel.length});
-  $('v3').onclick=()=>{set('firstSignal',$('v2').value);toast('Dein persönlicher Wecker ist gespeichert.')}},
+  $('v3').onclick=()=>{set('firstSignal',$('v2').value);set('sigDate',today());toast('Dein persönlicher Wecker ist gespeichert.')}},
  handeln(){const list=get('kind',[]);
   const sugg=h=>{const base=['Ich bin gerade müde, und das ist verständlich. Ich darf Schritt für Schritt gehen.','Ich gebe mein Bestes, und das genügt für heute.','Fehler gehören zum Lernen. Ich darf es beim nächsten Mal anders machen.','Ich bin wertvoll, auch wenn ich nicht alles schaffe.'];return base[(h.length)%base.length]};
   const draw=()=>{const l=get('kind',[]);T(`<label class="field"><span>Ein harter Satz, den ich oft über mich denke</span><input type="text" id="k1" placeholder="z. B. Ich bin einfach zu langsam."></label><label class="field"><span>So würde ich mit einer guten Freundin sprechen</span><textarea id="k2" placeholder="Mein freundlicher Satz"></textarea></label><div class="row" style="margin-top:12px"><button class="btn ghost" id="k3">Vorschlag</button><button class="btn gold" id="k4" style="flex:1">Freundlich speichern</button></div>${l.length?`<div class="label" style="margin-top:18px"><i></i>Meine freundlichen Sätze</div><ul class="list">${l.map((x,i)=>`<li><span>«${esc(x)}»</span><button class="x" data-i="${i}" aria-label="Entfernen">×</button></li>`).join('')}</ul>`:''}`);
@@ -201,7 +253,7 @@ const TOOLS={
 };
 
 // Merksatz als Karte (Handy-Hintergrund)
-async function saveCard(lv){
+async function saveCard(lv,merkText){
  try{await document.fonts.load('600 80px "Cormorant Garamond"')}catch(e){}
  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const g=x.createRadialGradient(W/2,H*.32,40,W/2,H*.5,H*.8);g.addColorStop(0,'#5a4428');g.addColorStop(.55,'#2f2318');g.addColorStop(1,'#1c140e');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -210,7 +262,7 @@ async function saveCard(lv){
  x.save();x.translate(W/2,520);x.strokeStyle='#C9A96E';x.lineWidth=3;x.beginPath();x.arc(0,0,90,0,Math.PI*2);x.stroke();x.fillStyle='#DFC08A';x.beginPath();x.moveTo(0,-70);x.lineTo(16,0);x.lineTo(0,70);x.lineTo(-16,0);x.closePath();x.fill();x.restore();
  x.fillStyle='#C9A96E';x.font='600 30px Inter, sans-serif';x.textAlign='center';x.fillText((P[lv.path].title+' · '+lv.title).toUpperCase(),W/2,720);
  x.fillStyle='#DFC08A';x.font='600 92px "Cormorant Garamond", Georgia, serif';
- const words=('«'+lv.merk+'»').split(' ');let line='',lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>W-220){lines.push(line);line=w}else line=t});lines.push(line);
+ const words=('«'+(merkText||lv.merk)+'»').split(' ');let line='',lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>W-220){lines.push(line);line=w}else line=t});lines.push(line);
  const y0=1000-(lines.length-1)*55;lines.forEach((l,i)=>x.fillText(l,W/2,y0+i*112));
  x.strokeStyle='#A3824F';x.lineWidth=2;x.beginPath();x.moveTo(W/2-80,y0+lines.length*112+10);x.lineTo(W/2+80,y0+lines.length*112+10);x.stroke();
  x.fillStyle='rgba(239,226,198,.7)';x.font='500 34px "Cormorant Garamond", Georgia, serif';x.fillText('Kraftkompass',W/2,H-140);
@@ -224,5 +276,5 @@ async function saveCard(lv){
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 // Start
 const h=(location.hash||'').slice(1).split('/');
-if(!lic)go({s:'login'});else if(h[0]==='level'&&L[h[1]]&&levelOpen(h[1]))go({s:'level',k:h[1]});else if(h[0]==='area'&&P[h[1]])go({s:'area',k:h[1]});else go({s:'home'});
+if(!lic)go({s:'login'});else if(h[0]==='level'&&L[h[1]]&&levelOpen(h[1]))go({s:'level',k:h[1]});else if(h[0]==='area'&&P[h[1]])go({s:'area',k:h[1]});else if(h[0]==='progress')go({s:'progress'});else go({s:'home'});
 })();
