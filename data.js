@@ -1,7 +1,7 @@
 // Inhalte der Levels – in eigener Sprache, ohne Inhalte aus fremden Lizenzprogrammen
 window.KK = window.KK || {};
 KK.PATHS = {
-  bewahren: {area:'persoenlich', eye:'Kraftkompass Persönlich', title:'Kraft bewahren', text:'Vorsorge, bevor der Körper Stopp sagt. Sieben Stationen, ein Blick am Tag.', levels:['ankommen','weg','wahrnehmen','verstehen','handeln','verbinden','verankern']},
+  bewahren: {area:'persoenlich', eye:'Kraftkompass Persönlich', title:'Kraft bewahren', text:'Vorsorge, bevor der Körper Stopp sagt. Acht Stationen, ein Blick am Tag.', levels:['ankommen','weg','wahrnehmen','verstehen','handeln','verbinden','wochen','verankern']},
   heimweg: {area:'persoenlich', eye:'Kraftkompass Persönlich', title:'Heimweg', text:'Nach einer Erschöpfung: ohne Leistungsziel und ohne Eile von aussen. Du entscheidest, wann du weitergehst, und darfst jederzeit zurück.', levels:['h1','h2','h3','h4'], safety:true},
   team: {area:'team', eye:'Kraftkompass Team', title:'Team', text:'Für Mitarbeitende: ein anonymer Check-in pro Woche und ein Kapitel, das ins Team mitgeht.', levels:['checkin','kapitel']},
   fuehrung: {area:'team', eye:'Kraftkompass Team', title:'Führung', text:'Für Führungspersonen: hinschauen, bevor gute Leute gehen oder ausbrennen.', levels:['barometer','gespraech','teamimpuls']}
@@ -55,6 +55,14 @@ KK.L = {
   imp:'Schick heute einer dieser Personen ein kurzes Zeichen, ein Foto oder einen Satz, ohne Erwartung.',
   merk:'Ich muss nicht alles allein tragen.',
   deep:'In der Begleitung schauen wir, wer dich trägt und wie du Unterstützung annehmen kannst.'},
+ wochen:{path:'bewahren',n:'5',title:'13 Kapitel',sub:'Ein Kapitel pro Woche',tag:'Plus',
+  lb:'Jede Woche ein neues Bild, das sich Linie für Linie aufbaut.',
+  tun:'Jede Woche öffnet sich ein neues Kapitel mit einem Impuls, einer Übung für den Alltag und einer Frage an dich. In 13 Wochen gehst du den ganzen Weg: Erkennen, Stärken, Wachsen.',
+  warum:'Neue Gedanken brauchen Zeit, um zu Gewohnheiten zu werden. Das Gehirn verankert Gelerntes durch Wiederholung und im Schlaf. Darum ein Kapitel pro Woche.',
+  nutzen:'Du arbeitest Schritt für Schritt an den Themen, die dich wirklich weiterbringen, ohne dich zu überfordern.',
+  imp:'Lies den Impuls dieser Woche am Morgen und wende die Übung heute einmal ganz bewusst an.',
+  merk:'Ein Kapitel nach dem anderen. So wächst ein Weg.',
+  deep:'Wer ein Kapitel mit persönlicher Begleitung vertiefen möchte, findet den Weg in ein kostenloses Klarheitsgespräch.'},
  verankern:{path:'bewahren',n:'V',title:'Verankern',sub:'Mein Fortschritt',tag:'Plus',
   lb:'Der Kompass vom Anfang, nun ruhig und klar, mit einem goldenen Weg dahinter.',
   tun:'Du schätzt dich erneut ein und vergleichst mit deinem Startpunkt. Nach 13 Wochen öffnet sich deine Abschluss-Urkunde.',

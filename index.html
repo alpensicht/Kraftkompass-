@@ -168,6 +168,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .fresh{animation:fresh .8s ease}
 @keyframes fresh{0%{opacity:.2;transform:translateY(4px)}100%{opacity:1;transform:none}}
 .forYou{display:inline-block;margin-left:auto;font-size:10.5px;letter-spacing:.08em;background:var(--dark);color:var(--gold2);padding:2px 8px;border-radius:999px;text-transform:none}
+.licb{margin-left:auto;border:1px solid var(--gold);background:linear-gradient(135deg,var(--gold2),var(--gold3));color:var(--dark);font-weight:600;font-size:12px;letter-spacing:.06em;border-radius:999px;padding:6px 12px;cursor:pointer}
 /* SVG-Animationen */
 .sw{transform-origin:180px 112px;animation:swing 3.2s ease-in-out infinite}
 .sw.calm{animation:settle 1.6s ease-out forwards}
@@ -210,7 +211,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 
   <!-- Start -->
   <section class="screen" id="s-home">
-    <div class="top"><div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#C9A96E" stroke-width="1.6"/><path d="M20 6 L24 20 L20 34 L16 20 Z" fill="#C9A96E"/><path d="M20 6 L24 20 L16 20 Z" fill="#A3824F"/></svg>Kraftkompass</div></div>
+    <div class="top"><div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#C9A96E" stroke-width="1.6"/><path d="M20 6 L24 20 L20 34 L16 20 Z" fill="#C9A96E"/><path d="M20 6 L24 20 L16 20 Z" fill="#A3824F"/></svg>Kraftkompass</div><button class="licb" id="licBadge">Gratis</button></div>
     <div class="hello">
       <div class="eyebrow" id="greet">Guten Tag</div>
       <h1>Wie voll ist dein Glas heute?</h1>

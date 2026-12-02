@@ -6,7 +6,7 @@ const mem={};
 const get=(k,d)=>{try{const v=localStorage.getItem('kk2:'+k);return v==null?d:JSON.parse(v)}catch(e){return k in mem?mem[k]:d}};
 const set=(k,v)=>{mem[k]=v;try{localStorage.setItem('kk2:'+k,JSON.stringify(v))}catch(e){};if(!['done','lic','lastP','teamStart'].includes(k))onSet()};
 let _ps;function onSet(){clearTimeout(_ps);_ps=setTimeout(()=>{if(cur&&cur.s==='level'&&curId)refreshPersonal(curId)},350)}
-const RHY={ankommen:'einmalig',weg:'einmalig',wahrnehmen:'täglich · 30 Sekunden',verstehen:'1× pro Woche',handeln:'täglich · 1 Satz',verbinden:'1× pro Woche',verankern:'alle 4 Wochen',h1:'täglich · morgens und abends',h2:'einmal, dann bei Bedarf',h3:'mehrmals pro Woche',h4:'1× pro Woche',checkin:'1× pro Woche',kapitel:'1× pro Woche',barometer:'1× pro Woche',gespraech:'bei Bedarf',teamimpuls:'pro Kapitel'};
+const RHY={ankommen:'einmalig',weg:'einmalig',wahrnehmen:'täglich · 30 Sekunden',verstehen:'1× pro Woche',handeln:'täglich · 1 Satz',verbinden:'1× pro Woche',verankern:'alle 4 Wochen',wochen:'1× pro Woche',h1:'täglich · morgens und abends',h2:'einmal, dann bei Bedarf',h3:'mehrmals pro Woche',h4:'1× pro Woche',checkin:'1× pro Woche',kapitel:'1× pro Woche',barometer:'1× pro Woche',gespraech:'bei Bedarf',teamimpuls:'pro Kapitel'};
 const today=()=>new Date().toISOString().slice(0,10);
 // Zugänge
 const LIC={
@@ -48,13 +48,24 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const t=b.dat
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go({s:b.dataset.go}));
 
 // Zugang
-$('go').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/Ü/g,'UE');if(!LIC[c]){$('err').textContent='Dieser Code ist nicht bekannt.';return}lic=c;set('lic',c);$('err').textContent='';go({s:'home'})};
+$('go').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/Ü/g,'UE');if(!LIC[c]){$('err').textContent='Dieser Code ist nicht bekannt.';return}lic=c;set('lic',c);$('err').textContent='';go({s:'home'});setTimeout(licSheet,400)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('switchCode').onclick=()=>{lic=null;set('lic',null);$('code').value='';go({s:'login'})};
 $('wipe').onclick=()=>{sheet('<h3>Alle Einträge löschen?</h3><p class="muted">Alle Einträge auf diesem Gerät werden entfernt. Das lässt sich nicht rückgängig machen.</p><button class="btn gold block" id="wipeYes">Ja, löschen</button>');$('wipeYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('kk2:')&&k!=='kk2:lic').forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).forEach(k=>{if(k!=='lic')delete mem[k]});$('sheet').classList.remove('on');toast('Alle Einträge gelöscht')}};
 
+// Zugang anzeigen
+const LICTXT={
+ Gratis:['Kraft bewahren: Ankommen, Dein Weg und Wahrnehmen','Mein Fortschritt mit goldenem Faden','Persönliche Impulse aus den 13 Kapiteln'],
+ Plus:['Alles aus Gratis','Level 2 Verstehen: deine leisen Signale und Muster','Level 3 Neu handeln: die freundliche Stimme','Level 4 Verbinden: Menschen, die dich tragen','Die 13 Kapitel, eines pro Woche, mit Übung und Notiz','Verankern: Vergleich mit deinem Startpunkt und Abschluss-Urkunde nach 13 Wochen'],
+ Heimweg:['Alles aus Gratis','Der Heimweg in drei Stufen: Ankommen, Stabilisieren, Erproben','Dein Frühwarnplan und Sätze für den Wiedereinstieg','Der freundliche Wochenrückblick'],
+ 'Team digital':['Kraft bewahren in der Gratis-Version','Anonymer Team-Check-in jede Woche','Kapitel der Woche mit Frage fürs Team'],
+ 'Führung':['Alles aus Team digital','Team-Barometer mit leisen Signalen','Gesprächseinstiege für die Teamsitzung','15-Minuten-Teamimpulse zu jedem Kapitel'],
+ 'Demo (alles offen)':['Alle Bereiche zum Ansehen: Kraft bewahren, Heimweg, Team und Führung']};
+function licSheet(){const n=L_().name;sheet(`<div class="eyebrow">Dein Zugang</div><h3>Kraftkompass ${esc(n)}</h3><p class="muted" style="margin:0 0 8px">Das ist für dich freigeschaltet:</p><ul class="list">${(LICTXT[n]||[]).map(x=>`<li><span class="ok">✓</span><span>${esc(x)}</span></li>`).join('')}</ul><p class="note">Deine bisherigen Einträge bleiben erhalten. Den Zugang wechselst du unter «Mehr».</p>`)}
+
 // Start
 function renderHome(){
+ $('licBadge').textContent=L_().name.replace(' (alles offen)','');$('licBadge').onclick=licSheet;
  const h=new Date().getHours();$('greet').textContent=h<11?'Guten Morgen':h<17?'Guten Tag':'Guten Abend';
  const log=get('log',[]);const t=log.find(x=>x.d===today());
  $('quick').innerHTML=`<div class="label"><i></i>Dein Blick für heute</div>
@@ -92,7 +103,7 @@ function renderArea(k){
 }
 
 // Level
-const artFor={ankommen:'compass',weg:'gate',wahrnehmen:'glass',verstehen:'mosaic',handeln:'grass',verbinden:'net',verankern:'anchor',h1:'window',h2:'boat',h3:'bridge',h4:'markers',checkin:'light',kapitel:'lines',barometer:'sky',gespraech:'door',teamimpuls:'circle'};
+const artFor={ankommen:'compass',weg:'gate',wahrnehmen:'glass',verstehen:'mosaic',handeln:'grass',verbinden:'net',verankern:'anchor',h1:'window',h2:'boat',h3:'bridge',h4:'markers',checkin:'light',kapitel:'lines',wochen:'lines',barometer:'sky',gespraech:'door',teamimpuls:'circle'};
 let curId=null;
 function paint(st){$('stage').innerHTML=ART[artFor[curId]](st||{})}
 function renderLevel(id){
@@ -235,6 +246,10 @@ const TOOLS={
  kapitel(){const s=get('teamStart',null)||(set('teamStart',today()),today());const wk=Math.min(12,Math.floor((Date.now()-new Date(s))/6048e5));let k=get('kapSel',wk);const open=lic==='DEMO'?12:wk;
   const draw=()=>{const K=KK.KAP[k];T(`<div class="chips" style="margin-top:12px">${KK.KAP.map((x,i)=>`<button class="chip ${i===k?'on':''}" data-k="${i}" ${i>open?'disabled style="opacity:.4"':''}>${i+1}</button>`).join('')}</div><h3 style="margin-top:16px">${esc(K[0])}</h3><p style="margin:6px 0 0;font-family:var(--serif);font-size:20px;font-style:italic;color:var(--gold3)">${esc(K[1])}</p><div class="label" style="margin-top:14px"><i></i>Übung für den Alltag</div><p style="margin:0">${esc(K[2])}</p><div class="label" style="margin-top:14px"><i></i>Frage fürs Team</div><p style="margin:0">${esc(K[3])}</p>${open<12?`<p class="note">Jede Woche öffnet sich ein neues Kapitel.</p>`:''}`);
    paint({k});$('tool').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.disabled)return;k=+c.dataset.k;set('kapSel',k);draw()})};draw()},
+ wochen(){const s=get('plusStart',null)||(set('plusStart',today()),today());const wk=Math.min(12,Math.floor((Date.now()-new Date(s))/6048e5));let k=Math.min(get('wochSel',wk),12);const open=lic==='DEMO'?12:wk;
+  const draw=()=>{const K=KK.KAP[k];const notes=get('wochNotes',{});T(`<div class="chips" style="margin-top:12px">${KK.KAP.map((x,i)=>`<button class="chip ${i===k?'on':''}" data-k="${i}" ${i>open?'disabled style="opacity:.4"':''}>${i+1}</button>`).join('')}</div><h3 style="margin-top:16px">Kapitel ${k+1} · ${esc(K[0])}</h3><p style="margin:6px 0 0;font-family:var(--serif);font-size:20px;font-style:italic;color:var(--gold3)">${esc(K[1])}</p><div class="label" style="margin-top:14px"><i></i>Übung für den Alltag</div><p style="margin:0">${esc(K[2])}</p><label class="field"><span>Meine Notiz zu diesem Kapitel</span><textarea id="wn">${esc(notes[k]||'')}</textarea></label><button class="btn gold block" id="ws" style="margin-top:12px">Notiz speichern</button>${open<12?`<p class="note">Kapitel ${open+2} öffnet sich nächste Woche.</p>`:''}`);
+   paint({k});$('tool').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.disabled)return;k=+c.dataset.k;set('wochSel',k);draw()});
+   $('ws').onclick=()=>{const n=get('wochNotes',{});n[k]=$('wn').value;set('wochNotes',n);toast('Notiz gespeichert.')}};draw()},
  barometer(){const B=KK.BARO;const w=B.w;const last=w[w.length-1];const sig=w.slice(-3).every((x,i,a)=>i===0||x<a[i-1]);
   const W=300,H=110,pts=w.map((v,i)=>[10+i*(W/(w.length-1)),H-(v-3)*16]);
   T(`<p class="note" style="margin-top:6px">${esc(B.team)} (Beispiel)</p><div class="label" style="margin-top:12px"><i></i>Energie im Team, letzte 8 Wochen</div><svg viewBox="0 0 320 120" style="width:100%"><path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#C9A96E" stroke-width="2.5" class="draw" style="--len:600"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?5:3.5}" fill="${i===pts.length-1?'#A3824F':'#C9A96E'}"/>`).join('')}<text x="${pts[pts.length-1][0]-4}" y="${pts[pts.length-1][1]-12}" text-anchor="end" font-size="12" fill="#A3824F">${last}</text></svg>

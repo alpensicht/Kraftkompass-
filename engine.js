@@ -116,6 +116,7 @@ KK.personal=function(id,get){
  else if(/^h\d$/.test(id)){const h1=g('hw1',[]);const t=h1[h1.length-1];if(id==='h1'&&t){cands.push(...fromText(t.k),...fromText(t.f));if(t.e<t.m)cands.push(6,7)}if(id==='h2'){const st=g('hw2',{});cands.push(...fromText(st.s),7,6)}if(id==='h3'){cands.push(0,8,11)}if(id==='h4'){const r=g('hw4',[]);if(!r.length)return null;cands.push(5,9,12)}cands=cands.filter(x=>HW.includes(x));if(!cands.length)cands=[6,7];}
  else if(id==='checkin'){const l=g('team',[]);const t=l[l.length-1];if(!t)return null;cands.push(...(COST[t.c]||[6]))}
  else if(id==='kapitel'){return Object.assign(forChapter(g('kapSel',0),'kap'),{own:true})}
+ else if(id==='wochen'){return forChapter(Math.min(12,g('wochSel',0)),'woch')}
  else if(['barometer','gespraech','teamimpuls'].includes(id)){const th=id==='gespraech'?g('talkTheme','Keine Pausen'):(KK.BARO.cost[0][0]);const L=LEAD[th]||LEAD['Keine Pausen'];return {lead:true,ch:th,imp:rot('L'+id+th,L.imp),merk:rot('LM'+id+th,L.merk),warum:L.why,nutzen:null,br:null}}
  const ch=pickChapter(cands.length?cands:[0],id);if(ch==null)return null;return forChapter(ch,id);
 };
