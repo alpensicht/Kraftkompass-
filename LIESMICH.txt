@@ -9,5 +9,5 @@ So kommt die App online:
 
 Wichtig:
 - Diese Version speichert alles nur auf dem Gerät. Konten, echte Lizenzen und Bezahlung braucht einen Server (siehe Anforderungsbeschreibung).
-- Die Zugangscodes (GRATIS, ICH, FAMILIE, FIRMA, FUEHRUNG, RUECKKEHR, DEMO) sind nur zum Vorführen.
+- Die Zugangscodes (GRATIS, PLUS, HEIMWEG, TEAM, FUEHRUNG, DEMO) sind nur zum Vorführen.
 - Bitte erst nach dem Relaunch und nach Abstimmung mit Allianz, Ärztin und IV öffentlich machen.
