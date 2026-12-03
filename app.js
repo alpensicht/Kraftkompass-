@@ -17,6 +17,9 @@ const LIC={
  FUEHRUNG:{name:'Führung',p:['bewahren-free'],t:['team','fuehrung']},
  DEMO:{name:'Demo (alles offen)',p:['bewahren','heimweg'],t:['team','fuehrung']}
 };
+// Kauf-Codes (nur als Prüfsumme gespeichert, Weg 1 über Alfima)
+const LICH={'1da7694194e7224ba8945bb716316827c5af542c4b05656c50fa13e872f7880c':'PLUS','53a40859890296187b2419fb95e997bcbddecf7d214f382f678e7939e5117e15':'HEIMWEG'};
+async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
 let lic=get('lic',null);
 const L_=()=>LIC[lic]||LIC.GRATIS;
 const pathOpen=k=>{const l=L_();if(k==='bewahren')return l.p.includes('bewahren')||l.p.includes('bewahren-free');if(k==='heimweg')return l.p.includes('heimweg');return l.t.includes(k)};
@@ -50,7 +53,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const t=b.dat
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go({s:b.dataset.go}));
 
 // Zugang
-$('go').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/Ü/g,'UE');if(!LIC[c]){$('err').textContent='Dieser Code ist nicht bekannt.';return}lic=c;set('lic',c);$('err').textContent='';go({s:'home'});setTimeout(licSheet,400)};
+$('go').onclick=async()=>{let c=$('code').value.trim().toUpperCase().replace(/Ü/g,'UE');if(!LIC[c]){const k=LICH[await sha(c)];if(k)c=k}if(!LIC[c]){$('err').textContent='Dieser Code ist nicht bekannt.';return}lic=c;set('lic',c);$('err').textContent='';go({s:'home'});setTimeout(licSheet,400)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('switchCode').onclick=()=>{lic=null;set('lic',null);$('code').value='';go({s:'login'})};
 $('wipe').onclick=()=>{sheet('<h3>Alle Einträge löschen?</h3><p class="muted">Alle Einträge auf diesem Gerät werden entfernt. Das lässt sich nicht rückgängig machen.</p><button class="btn gold block" id="wipeYes">Ja, löschen</button>');$('wipeYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('kk2:')&&k!=='kk2:lic').forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).forEach(k=>{if(k!=='lic')delete mem[k]});closeSheet();toast('Alle Einträge gelöscht')}};
