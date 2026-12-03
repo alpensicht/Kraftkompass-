@@ -25,15 +25,17 @@ const done=id=>get('done',{})[id];
 const markDone=id=>{const d=get('done',{});d[id]=today();set('done',d)};
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
-function sheet(html){$('sheetIn').innerHTML=html+'<button class="btn block" style="margin-top:16px" data-close>Schliessen</button>';$('sheet').classList.add('on')}
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.hasAttribute('data-close'))$('sheet').classList.remove('on')});
+function sheet(html){$('sheetIn').innerHTML=html+'<button class="btn block" style="margin-top:16px" data-close>Schliessen</button>';const wasOn=$('sheet').classList.contains('on');$('sheet').classList.add('on');if(!wasOn){try{history.pushState({sheet:1},'',location.hash)}catch(e){}}}
+let skipPop=false;
+function closeSheet(){if(!$('sheet').classList.contains('on'))return;$('sheet').classList.remove('on');try{if(history.state&&history.state.sheet){skipPop=true;history.back()}}catch(e){}}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.hasAttribute('data-close'))closeSheet()});
 
 // Navigation
 let cur={s:'home'};
 function show(s){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$('nav').style.display=s==='login'?'none':'flex';window.scrollTo(0,0)}
 function setTab(t){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t))}
-function go(r){cur=r;try{history.replaceState(null,'','#'+[r.s,r.k||''].filter(Boolean).join('/'))}catch(e){}
- if(!lic&&r.s!=='login'){return go({s:'login'})}
+function go(r,rep){cur=r;const hh='#'+[r.s,r.k||''].filter(Boolean).join('/');try{if(rep||r.s==='login'||location.hash===hh||!location.hash)history.replaceState(null,'',hh);else history.pushState(null,'',hh)}catch(e){}
+ if(!lic&&r.s!=='login'){return go({s:'login'},true)}
  if(r.s==='login'){show('login');return}
  if(r.s==='home'){renderHome();show('home');setTab('home');return}
  if(r.s==='area'){renderArea(r.k);show('area');setTab(P[r.k].area);return}
@@ -51,7 +53,32 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go({s:b.dataset.
 $('go').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/Ü/g,'UE');if(!LIC[c]){$('err').textContent='Dieser Code ist nicht bekannt.';return}lic=c;set('lic',c);$('err').textContent='';go({s:'home'});setTimeout(licSheet,400)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('switchCode').onclick=()=>{lic=null;set('lic',null);$('code').value='';go({s:'login'})};
-$('wipe').onclick=()=>{sheet('<h3>Alle Einträge löschen?</h3><p class="muted">Alle Einträge auf diesem Gerät werden entfernt. Das lässt sich nicht rückgängig machen.</p><button class="btn gold block" id="wipeYes">Ja, löschen</button>');$('wipeYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('kk2:')&&k!=='kk2:lic').forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).forEach(k=>{if(k!=='lic')delete mem[k]});$('sheet').classList.remove('on');toast('Alle Einträge gelöscht')}};
+$('wipe').onclick=()=>{sheet('<h3>Alle Einträge löschen?</h3><p class="muted">Alle Einträge auf diesem Gerät werden entfernt. Das lässt sich nicht rückgängig machen.</p><button class="btn gold block" id="wipeYes">Ja, löschen</button>');$('wipeYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('kk2:')&&k!=='kk2:lic').forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).forEach(k=>{if(k!=='lic')delete mem[k]});closeSheet();toast('Alle Einträge gelöscht')}};
+
+// Daten sichern und wiederherstellen
+$('backup').onclick=async()=>{const data={app:'Kraftkompass',version:1,datum:new Date().toISOString(),eintraege:{}};
+ try{Object.keys(localStorage).filter(k=>k.startsWith('kk2:')).forEach(k=>data.eintraege[k]=localStorage.getItem(k))}catch(e){Object.keys(mem).forEach(k=>data.eintraege['kk2:'+k]=JSON.stringify(mem[k]))}
+ const name='Kraftkompass-Sicherung-'+today()+'.json';const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const file=new File([blob],name,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Kraftkompass-Sicherung'});toast('Sicherung erstellt');return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Sicherung gespeichert')};
+$('restore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{let d;try{d=JSON.parse(rd.result)}catch(x){d=null}
+ if(!d||d.app!=='Kraftkompass'||!d.eintraege){toast('Diese Datei ist keine Kraftkompass-Sicherung');return}
+ sheet(`<h3>Sicherung wiederherstellen?</h3><p class="muted">Sicherung vom ${esc(new Date(d.datum).toLocaleDateString('de-CH'))}. Deine jetzigen Einträge auf diesem Gerät werden durch die Sicherung ersetzt.</p><button class="btn gold block" id="restYes">Ja, wiederherstellen</button>`);
+ $('restYes').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('kk2:')).forEach(k=>localStorage.removeItem(k));Object.entries(d.eintraege).forEach(([k,v])=>{if(k.startsWith('kk2:'))localStorage.setItem(k,v)})}catch(x){toast('Wiederherstellen ist hier nicht möglich');return}
+  toast('Sicherung wiederhergestellt');setTimeout(()=>location.reload(),700)}};rd.readAsText(f);e.target.value=''};
+// Rechtliches
+$('privacy').onclick=()=>sheet(`<div class="eyebrow">Datenschutz</div><h3>Deine Daten gehören dir</h3>
+<p class="muted small"><b>Wo deine Daten liegen:</b> In dieser Pilotversion bleiben alle Einträge (Energiewerte, Notizen, Antworten) ausschliesslich auf deinem Gerät. Es gibt kein Konto, keinen Server und keine Übertragung an die Anbieterin oder an Dritte.</p>
+<p class="muted small"><b>Keine Auswertung, keine Werbung:</b> Die App verwendet keine Cookies zu Werbe- oder Analysezwecken und kein Tracking. Schriften und Bilder sind in der App enthalten, es werden keine externen Dienste geladen.</p>
+<p class="muted small"><b>Team-Bereich:</b> In der Pilotversion sind alle Team-Zahlen Beispiele. Später sieht die Führung nur zusammengefasste Gruppenwerte ab 5 Check-ins, nie einzelne Einträge.</p>
+<p class="muted small"><b>Deine Rechte:</b> Du kannst deine Daten jederzeit sichern («Meine Daten sichern») oder vollständig löschen («Alle Einträge löschen»). Wenn du die App vom Handy entfernst, werden auch alle Einträge gelöscht.</p>
+<p class="muted small"><b>Kontakt:</b> Bei Fragen wende dich an die Person, die dich zur Pilotphase eingeladen hat.</p>
+<p class="note">Es gilt das Schweizer Datenschutzgesetz (DSG). Stand: Dezember 2026, Pilotversion.</p>`);
+$('imprint').onclick=()=>sheet(`<div class="eyebrow">Impressum</div><h3>Kraftkompass</h3>
+<p class="muted small">Dies ist eine nicht öffentliche Pilotversion für ausgewählte Testpersonen. Das vollständige Impressum mit Anbieterin und Adresse erscheint mit dem offiziellen Start der App.</p>
+<p class="muted small">Inhalte und Gestaltung urheberrechtlich geschützt. Alle Rechte vorbehalten.</p>
+<p class="note">Der Kraftkompass begleitet dich und ersetzt keine ärztliche oder therapeutische Behandlung. Hilfe in schweren Momenten: Dargebotene Hand 143, Notruf 144.</p>`);
 
 // Zugang anzeigen
 const LICTXT={
@@ -160,7 +187,7 @@ function renderProgress(){
  if(s){const nowV=last?last.v:s.v;const diff=nowV-s.v;html+=`<div class="sec"><div class="card"><div class="label"><i></i>Startpunkt und heute</div><div class="row" style="justify-content:space-around;text-align:center"><div><div class="big" style="color:var(--muted)">${s.v}</div><div class="small muted">Start ${s.d.split('-').reverse().slice(0,2).join('.')}.</div></div><svg width="70" height="30" viewBox="0 0 70 30"><path d="M4 22 Q35 ${diff>=0?-6:40} 66 ${diff>=0?8:22}" fill="none" stroke="#C9A96E" stroke-width="2.5" class="draw" style="--len:90"/></svg><div><div class="big">${nowV}</div><div class="small muted">zuletzt</div></div></div><p class="note" style="text-align:center">${diff>0?'Dein Glas ist voller als am Anfang. Was davon möchtest du beibehalten?':diff<0?'Dein Glas ist gerade leerer als am Anfang. Das ist ein wichtiges Signal, kein Versagen. Sei heute besonders freundlich mit dir.':'Du hältst deine Energie stabil. Auch das ist ein Erfolg.'}</p></div></div>`}
  if(L14.length>=2){const W=300,H=100,st=W/(L14.length-1);const pts=L14.map((x,i)=>[10+i*st,H-x.v*8.5+5]);html+=`<div class="sec"><div class="card"><div class="label"><i></i>Dein goldener Faden · ${L14.length} Tage</div><svg viewBox="0 0 320 110" style="width:100%"><path d="M10 ${H-5*8.5+5} H310" stroke="#E4D9C6" stroke-dasharray="3 5"/><path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#C9A96E" stroke-width="2.5" class="draw" style="--len:800"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#A3824F"/>`).join('')}</svg>${prev7!=null&&a7!=null?`<p class="note">Diese Woche Ø ${a7.toFixed(1)}, Woche davor Ø ${prev7.toFixed(1)}.</p>`:''}</div></div>`}
  if(best&&best.plus)html+=`<div class="sec"><div class="impuls"><div class="label"><i></i>Was dir guttut</div><p>An deinem stärksten Tag (${best.v} von 10) hat dir das Kraft gegeben: <b>${esc(best.plus)}</b>. Was davon kannst du diese Woche wiederholen?</p></div></div>`;
- html+=`<div class="sec"><div class="card"><div class="label"><i></i>Deine Stationen</div><ul class="list"><li><span>Kraft bewahren</span><span class="ok" style="margin-left:auto">${cnt('bewahren')} von ${P.bewahren.levels.length}</span></li>${pathOpen('heimweg')?`<li><span>Heimweg</span><span class="ok" style="margin-left:auto">${cnt('heimweg')} von 4 · ${get('hw1',[]).length} Tage eingetragen</span></li>`:''}${pathOpen('team')?`<li><span>Team</span><span class="ok" style="margin-left:auto">${get('team',[]).length} Check-ins</span></li>`:''}</ul></div></div>`;
+ html+=`<div class="sec"><div class="card"><div class="label"><i></i>Deine Stationen</div><ul class="list"><li><span>Kraft bewahren</span><span class="ok" style="margin-left:auto">${cnt('bewahren')} von ${P.bewahren.levels.length}</span></li>${pathOpen('heimweg')?`<li><span>Heimweg</span><span class="ok" style="margin-left:auto">${cnt('heimweg')} von 4 · ${get('hw1',[]).length} ${get('hw1',[]).length===1?'Tag':'Tage'} eingetragen</span></li>`:''}${pathOpen('team')?`<li><span>Team</span><span class="ok" style="margin-left:auto">${get('team',[]).length} Check-ins</span></li>`:''}</ul></div></div>`;
  if(log.length>=7&&!levelOpen('verstehen'))html+=`<div class="sec"><div class="merk" style="text-align:left"><div class="glow"></div><div class="eyebrow">Dein nächster Schritt</div><p style="color:var(--sand);margin:8px 0 14px">Du hast eine ganze Woche hingeschaut. In Level 2 «Verstehen» zeigen wir dir die Muster hinter deinen Einträgen und deine persönlichen frühen Signale.</p><button class="btn ghost" id="toPlus">Mehr über Plus erfahren</button></div></div>`;
  else if(log.length<7)html+=`<div class="sec"><p class="note" style="text-align:center">Noch ${7-log.length} Einträge bis zu deinem ersten Wochenblick.</p></div>`;
  if(log.length>=14)html+=`<div class="sec"><button class="btn gold block" id="bilanz">Meine 2-Wochen-Bilanz als Karte speichern</button></div>`;
@@ -290,6 +317,9 @@ async function saveCard(lv,merkText){
 // Service Worker
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 // Start
-const h=(location.hash||'').slice(1).split('/');
-if(!lic)go({s:'login'});else if(h[0]==='level'&&L[h[1]]&&levelOpen(h[1]))go({s:'level',k:h[1]});else if(h[0]==='area'&&P[h[1]])go({s:'area',k:h[1]});else if(h[0]==='progress')go({s:'progress'});else go({s:'home'});
+function routeHash(){const h=(location.hash||'').slice(1).split('/');
+ if(!lic)go({s:'login'},true);else if(h[0]==='level'&&L[h[1]]&&levelOpen(h[1]))go({s:'level',k:h[1]},true);else if(h[0]==='area'&&P[h[1]])go({s:'area',k:h[1]},true);else if(h[0]==='progress')go({s:'progress'},true);else if(h[0]==='more')go({s:'more'},true);else go({s:'home'},true)}
+// Zurück-Taste (Android, Wischgeste): Blatt schliessen oder vorherige Seite zeigen
+addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}if($('sheet').classList.contains('on')){$('sheet').classList.remove('on');return}routeHash()});
+routeHash();
 })();

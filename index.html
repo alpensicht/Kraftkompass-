@@ -11,8 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
   --creme:#F5F0E8;--ivory:#FAF7F1;--sand:#EFE2C6;--gold:#C9A96E;--gold2:#DFC08A;--gold3:#A3824F;
@@ -93,6 +92,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;margin:0
 @media (max-width:440px){.two{grid-template-columns:1fr}}
 .impuls{position:relative;border-radius:var(--r);padding:20px 18px 18px;background:linear-gradient(135deg,#FBF4E4,#F3E4C4);border:1px solid var(--gold);box-shadow:0 12px 30px -20px rgba(163,130,79,.8)}
 .impuls p{margin:0;font-size:17px;line-height:1.5}
+.impuls .label{padding-right:24px}
 .impuls .pulse{position:absolute;top:18px;right:18px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
 .impuls .pulse::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--gold);animation:ring 2.4s ease-out infinite}
 @keyframes ring{from{transform:scale(.5);opacity:1}to{transform:scale(2.2);opacity:0}}
@@ -258,7 +258,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
     <div class="sec">
       <div class="card"><h3>Über den Kraftkompass</h3><p class="muted" style="margin:0">Eine Lern- und Transformations-App für Menschen, die viel tragen. Für die Vorsorge, für den Heimweg nach einer Erschöpfung und für Teams, die hinschauen möchten, bevor gute Leute gehen.</p></div>
       <div class="card"><h3>Dein Zugang</h3><p class="muted" style="margin:0 0 12px" id="licInfo"></p><button class="btn ghost" id="switchCode">Zugang wechseln</button></div>
-      <div class="card"><h3>Deine Daten</h3><p class="muted" style="margin:0 0 12px">In der Pilotversion bleiben alle Einträge nur auf diesem Gerät. Im Team-Bereich sieht die Führung nur Gruppenwerte ab 5 Check-ins, nie einzelne Einträge.</p><button class="btn ghost" id="wipe">Alle Einträge löschen</button></div>
+      <div class="card"><h3>Deine Daten</h3><p class="muted" style="margin:0 0 12px">In der Pilotversion bleiben alle Einträge nur auf diesem Gerät. Im Team-Bereich sieht die Führung nur Gruppenwerte ab 5 Check-ins, nie einzelne Einträge.</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn ghost" id="backup">Meine Daten sichern</button><button class="btn ghost" id="restore">Sicherung wiederherstellen</button></div><input type="file" id="restoreFile" accept=".json,application/json" hidden><p class="note" style="margin:0 0 12px">Tipp: Sichere deine Daten ab und zu, zum Beispiel in deinen Dateien oder per Mail an dich selbst. So gehen sie bei einem neuen Handy nicht verloren.</p><button class="btn ghost" id="wipe">Alle Einträge löschen</button></div>
+      <div class="card"><h3>Rechtliches</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" id="privacy">Datenschutz</button><button class="btn ghost" id="imprint">Impressum</button></div></div>
       <div class="card"><h3>Hilfe in schweren Momenten</h3><p class="muted" style="margin:0">Hausärztin oder Hausarzt · Dargebotene Hand <b>143</b> (rund um die Uhr) · Notruf <b>144</b>. Die App ersetzt keine ärztliche oder therapeutische Behandlung.</p></div>
       <p class="note" style="text-align:center;margin:18px 0">Pilotversion · Alle Namen und Zahlen im Team-Bereich sind Beispiele.</p>
     </div>
